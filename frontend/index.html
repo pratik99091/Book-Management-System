@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Book Management</title>
+</head>
+<body>
+  <h2>Add Book</h2>
+  <input id="title" placeholder="Title" />
+  <input id="author" placeholder="Author" />
+  <input id="price" type="number" placeholder="Price" />
+  <button onclick="addBook()">Add</button>
+
+  <h2>Books List</h2>
+  <ul id="bookList"></ul>
+
+  <script>
+    const API = 'http://localhost:8080/books';
+
+    function loadBooks() {
+      fetch(API)
+        .then(res => res.json())
+        .then(data => {
+          const list = document.getElementById("bookList");
+          list.innerHTML = "";
+          data.forEach(book => {
+            list.innerHTML += `<li>${book.title} by ${book.author} - ₹${book.price}</li>`;
+          });
+        });
+    }
+
+    function addBook() {
+      const title = document.getElementById("title").value;
+      const author = document.getElementById("author").value;
+      const price = parseFloat(document.getElementById("price").value);
+
+      fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, author, price })
+      }).then(() => loadBooks());
+    }
+
+    loadBooks();
+  </script>
+</body>
+</html>
